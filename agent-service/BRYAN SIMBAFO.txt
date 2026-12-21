@@ -1,0 +1,55 @@
+BRYAN SIMBAFO
+Tempe, AZ | boutchouangbryan@gmail.com | 346-304-8120 | github.com/BryanAndy
+
+Work Authorization: H1-B visa holder (cap-exempt). Eligible for H1-B transfer.
+
+PROFESSIONAL SUMMARY
+High-ownership Software Engineer / Full-Stack & Backend Specialist with over 3 years of experience architecting resilient backend services, designing component-based UI solutions, and implementing secure cloud automation. Expert in writing clean, secure code in Java, Python, TypeScript, and Node.js. Proficient in designing scalable REST APIs and containerized microservices on cloud platforms (AWS), with a deep focus on technical ownership, test automation, and cross-functional agile collaboration to drive continuous business value.
+
+TECHNICAL SKILLS
+Languages & Frameworks: Java, TypeScript, JavaScript (Node.js), Python, React, FastAPI, Flask, SQL
+
+Cloud & Infrastructure: AWS (SaaS/PaaS), Cloud-Native Architectures, Docker, Linux, CI/CD, Jenkins, Git
+
+Systems & Engineering: Secure Software Engineering, Microservices, Distributed Systems, API Design, Scalability
+
+Testing & AI Development: Unit Testing, Systems Testing, Integration Testing, UI Automation, GitHub Copilot / Claude / AI Tools
+
+PROFESSIONAL EXPERIENCE
+Pax Technology, Inc | Atlanta, GA / Tempe, AZ
+
+Software Engineer (Full-Stack & Backend) | Sep 2022 – May 2025
+
+Backend Microservices Ownership: Architected, refactored, and optimized full-stack application modules using Java and Node.js, ensuring robust platform integrations and secure endpoint schema verification.
+
+Secure Software Engineering: Championed secure coding practices across the SDLC by developing comprehensive unit and systems testing frameworks, mitigating security vulnerabilities, and stabilizing flaky test suites in CI/CD execution pipelines.
+
+Cloud Operations & Infrastructure: Orchestrated application deployment, configuration, and monitoring environments using AWS cloud platform components, maximizing system-level availability and reproducibility.
+
+Cross-Functional Collaboration: Actively contributed to agile ceremonies, feature estimation, and technical architecture discussions; aligned closely with product owners and stakeholders to deliver measurable business value.
+
+Internal Tool Engineering: Designed and implemented internal Python automation tools to securely audit complex data flows and backend service paths, slicing manual validation runtime parameters by 40%.
+
+Performance Optimization & Support: Conducted load simulations and diagnostic triage of distributed components, performing swift root-cause analysis on critical bottlenecks to enhance developer velocity.
+
+PROJECTS
+Healthcare Prior Authorization Engine | Python, FastAPI, PostgreSQL, Docker, AI-Assisted Dev
+
+Architected and deployed a modular RESTful backend system utilizing FastAPI to manage high-throughput transactional states with secure validation rules.
+
+Leveraged state-of-the-art AI-assisted tools to optimize code refactoring loops, model scalable PostgreSQL relational database schemas, and establish containerized multi-environment deployments via Docker.
+
+Wordle Game Variant Application | React, TypeScript, Node.js
+
+Designed and engineered a responsive, component-based user interface using React and TypeScript, ensuring clean separation of state logic and ease-of-use interfaces.
+
+Implemented custom verification algorithms on the backend for real-time validation, verifying total system integration across full-stack boundaries.
+
+Distributed API Validation Framework | Python, Linux, Cloud-Native, Git
+
+Designed a cloud-native testing automation framework to cross-examine asynchronous interface communications across decoupled distributed nodes, establishing resilient logging and fault containment protocols.
+
+EDUCATION
+Georgia State University | Atlanta, GA
+
+Bachelor of Science (B.S.) in Computer Science

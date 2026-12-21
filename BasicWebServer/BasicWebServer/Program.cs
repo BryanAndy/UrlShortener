@@ -3,13 +3,24 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
+using StackExchange.Redis;
 using System.Web;
 
 class Program
 {
+    public static class SystemState
+    {
+        public static bool CacheHealthy { get; set; } = true;
+    }
     static async Task Main()
     {
-        int port = 8080;
+        int port = 
+            int.TryParse(
+            Environment.GetEnvironmentVariable("PORT"),
+            out int cloudRunPort
+            )
+            ? cloudRunPort
+            : 8080;
         var listener = new TcpListener(IPAddress.Any, port);
 
         
@@ -66,6 +77,116 @@ class Program
                 {
                     shortCode
                 })
+            };
+        });
+
+        router.Register("GET", "/internal/health", (req) =>
+        {
+            bool cacheHealthy = SystemState.CacheHealthy;
+
+            return new HttpResponse
+            {
+                ContentType = "application/json",
+                Body = JsonSerializer.Serialize(new
+                {
+                    status = cacheHealthy ? "healthy" : "degraded",
+                    service = "url-shortener",
+                    timestamp = DateTimeOffset.UtcNow,
+
+                    dependencies = new
+                    {
+                        cache = new
+                        {
+                            status = cacheHealthy
+                                ? "healthy"
+                                : "unhealthy",
+
+                            connected = cacheHealthy
+                        }
+                    }
+                })
+            };
+        });
+
+        router.Register("GET", "/internal/metrics", (req) =>
+        {
+            bool cacheHealthy = SystemState.CacheHealthy;
+
+            var metrics = cacheHealthy
+                ? new
+                {
+                    requestsPerMinute = 1240,
+                    averageLatencyMs = 45,
+                    p95LatencyMs = 90,
+                    errorRate = 0.002,
+                    cacheHitRate = 0.93
+                }
+                : new
+                {
+                    requestsPerMinute = 1240,
+                    averageLatencyMs = 780,
+                    p95LatencyMs = 2150,
+                    errorRate = 0.08,
+                    cacheHitRate = 0.03
+                };
+
+            return new HttpResponse
+            {
+                ContentType = "application/json",
+                Body = JsonSerializer.Serialize(metrics)
+            };
+        });
+
+        router.Register("POST", "/internal/demo/cache/fail", (req) =>
+        {
+            SystemState.CacheHealthy = false;
+
+            return new HttpResponse
+            {
+                ContentType = "application/json",
+                Body = JsonSerializer.Serialize(new
+                {
+                    status = "success",
+                    message = "Demo cache failure injected.",
+                    cacheHealthy = SystemState.CacheHealthy
+                })
+            };
+        });
+
+        router.Register("POST", "/internal/demo/cache/recover", (req) =>
+        {
+            SystemState.CacheHealthy = true;
+
+            return new HttpResponse
+            {
+                ContentType = "application/json",
+                Body = JsonSerializer.Serialize(new
+                {
+                    status = "success",
+                    message = "Demo cache recovered.",
+                    cacheHealthy = SystemState.CacheHealthy
+                })
+            };
+        });
+
+        router.Register("GET", "/{shortCode}", (req) =>
+        {
+            string code = req.RouteParameters["shortCode"];
+
+            string? longUrl = store.Get(code);
+
+            if (longUrl == null)
+            {
+                return new HttpResponse
+                {
+                    StatusCode = 404,
+                    Body = "Short URL not found"
+                };
+            }
+
+            return new HttpResponse
+            {
+                Location = longUrl
             };
         });
 
@@ -317,26 +438,26 @@ class Program
         // 🔹 5. Send response
         HttpResponse response = router.Route(request);
 
-        router.Register("GET", "/{shortCode}", req =>
-        {
-            string code = req.RouteParameters["shortCode"];
+        //router.Register("GET", "/{shortCode}", req =>
+        //{
+        //    string code = req.RouteParameters["shortCode"];
 
-            string? longUrl = store.Get(code);
+        //    string? longUrl = store.Get(code);
 
-            if (longUrl == null)
-            {
-                return new HttpResponse
-                {
-                    StatusCode = 404,
-                    Body = "Short URL not found"
-                };
-            }
+        //    if (longUrl == null)
+        //    {
+        //        return new HttpResponse
+        //        {
+        //            StatusCode = 404,
+        //            Body = "Short URL not found"
+        //        };
+        //    }
 
-            return new HttpResponse
-            {
-                Location = longUrl
-            };
-        });
+        //    return new HttpResponse
+        //    {
+        //        Location = longUrl
+        //    };
+        //});
         string responseString = response.ToHttpString();
 
         byte[] responseBytes =

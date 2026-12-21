@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>URLShortener Reliability Agent</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            padding: 28px;
+            border-bottom: 1px solid #334155;
+            background: #111827;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            margin-bottom: 0;
+            color: #94a3b8;
+        }
+
+        main {
+            width: min(1100px, 94%);
+            margin: 24px auto;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .status {
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .healthy {
+            color: #4ade80;
+        }
+
+        .degraded {
+            color: #f87171;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 90px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: white;
+        }
+
+        button {
+            padding: 10px 16px;
+            margin: 8px 6px 0 0;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .blue {
+            background: #2563eb;
+            color: white;
+        }
+
+        .red {
+            background: #dc2626;
+            color: white;
+        }
+
+        .green {
+            background: #16a34a;
+            color: white;
+        }
+
+        .gray {
+            background: #475569;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            background: #0f172a;
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        .memory {
+            border-top: 1px solid #334155;
+            padding: 10px 0;
+        }
+
+        code {
+            color: #93c5fd;
+        }
+	.header-content {
+    		max-width: 1100px;
+    		margin: 0 auto;
+
+    		display: flex;
+    		justify-content: space-between;
+    		align-items: center;
+    		gap: 20px;
+		}
+
+       .service-badge {
+    		background: #1e293b;
+    		border: 1px solid #334155;
+    		border-radius: 999px;
+
+    		padding: 8px 14px;
+
+    		color: #cbd5e1;
+    		font-size: 14px;
+	}
+
+	.section-description {
+    		color: #94a3b8;
+    		line-height: 1.6;
+	}
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="header-content">
+        <div>
+            <h1>Reliability Agent</h1>
+
+            <p>
+                AI-assisted incident investigation,
+                recovery, and operational memory.
+            </p>
+        </div>
+
+        <div class="service-badge">
+            URL Shortener · Production Demo
+        </div>
+    </div>
+</header>
+
+<main>
+
+    <div class="grid">
+
+        <div class="card">
+            <h2>System Health</h2>
+
+            <div id="health" class="status">
+                Loading...
+            </div>
+
+            <p id="cache">
+                Cache: -
+            </p>
+
+            <button class="gray" onclick="refreshSystem()">
+                Refresh
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>Performance</h2>
+
+            <p>
+                p95 latency:
+                <strong id="p95">-</strong>
+            </p>
+
+            <p>
+                Average latency:
+                <strong id="avg">-</strong>
+            </p>
+
+            <p>
+                Cache hit rate:
+                <strong id="hit">-</strong>
+            </p>
+
+            <p>
+                Error rate:
+                <strong id="errors">-</strong>
+            </p>
+        </div>
+
+        <div class="card">
+            <h2>Testing Controls</h2>
+
+            <p>
+    		Reproduce a controlled service incident
+    		to test the agent's investigation workflow.
+	    </p>
+
+            <button class="red" onclick="injectFailure()">
+                Simulate Cache Failure
+            </button>
+
+            <button class="green" onclick="resetDemo()">
+                Reset Demo
+            </button>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>AI Incident Investigation</h2>
+	<p class="section-description">
+    		Ask the agent about service health or an active
+    		incident. It will inspect live telemetry and
+    		retrieve relevant operational memories.
+	</p>
+
+        <textarea id="question">Why are redirects slow?</textarea>
+
+        <br>
+
+        <button
+            class="blue"
+            id="investigateButton"
+            onclick="investigate()"
+        >
+            Run Investigation
+        </button>
+
+        <span id="loading"></span>
+
+    </div>
+
+
+    <div id="results" class="hidden">
+
+        <div class="card">
+
+            <h2>Incident Analysis</h2>
+
+            <pre id="diagnosis"></pre>
+
+        </div>
+
+
+        <div class="grid">
+
+            <div class="card">
+
+                <h2>Evidence Collected</h2>
+
+                <div id="tools"></div>
+
+            </div>
+
+            <div class="card">
+
+                <h2>Incident Record</h2>
+
+                <p>
+                    Memory ID:
+                    <code id="memoryId">-</code>
+                </p>
+
+                <p>
+                    Action:
+                    <strong id="memoryAction">-</strong>
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>Operational Memory</h2>
+
+            <div id="memories"></div>
+
+        </div>
+
+
+        <div
+            id="remediationCard"
+            class="card hidden"
+        >
+
+            <h2>Recommended Action</h2>
+
+            <p id="remediationDescription"></p>
+
+            <p>
+                Human approval is required before
+                the agent can act.
+            </p>
+
+            <button
+                class="green"
+                onclick="approveRemediation()"
+            >
+                Approve Recovery
+            </button>
+
+        </div>
+
+
+        <div
+            id="verificationCard"
+            class="card hidden"
+        >
+
+            <h2>Recovery Verification</h2>
+
+            <pre id="verification"></pre>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<script>
+
+let currentMemoryId = null;
+let currentAction = null;
+
+
+async function requestJson(url, options = {}) {
+
+    const response = await fetch(url, options);
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(
+            data.detail ||
+            JSON.stringify(data)
+        );
+    }
+
+    return data;
+}
+
+
+async function refreshSystem() {
+
+    try {
+
+        const healthResult =
+            await requestJson(
+                "/debug/tools/get_system_health"
+            );
+
+        const metricsResult =
+            await requestJson(
+                "/debug/tools/get_redirect_metrics"
+            );
+
+        const health = healthResult.data;
+        const metrics = metricsResult.data;
+
+        const healthElement =
+            document.getElementById("health");
+
+        healthElement.textContent =
+            health.status.toUpperCase();
+
+        healthElement.className =
+            "status " + health.status;
+
+        const cache =
+            health.dependencies?.cache;
+
+        document.getElementById(
+            "cache"
+        ).textContent =
+            `Cache: ${cache?.status || "unknown"}`;
+
+        document.getElementById(
+            "p95"
+        ).textContent =
+            `${metrics.p95LatencyMs} ms`;
+
+        document.getElementById(
+            "avg"
+        ).textContent =
+            `${metrics.averageLatencyMs} ms`;
+
+        document.getElementById(
+            "hit"
+        ).textContent =
+            `${(metrics.cacheHitRate * 100).toFixed(1)}%`;
+
+        document.getElementById(
+            "errors"
+        ).textContent =
+            `${(metrics.errorRate * 100).toFixed(1)}%`;
+
+    }
+    catch (error) {
+
+        document.getElementById(
+            "health"
+        ).textContent = "OFFLINE";
+
+    }
+}
+
+
+async function injectFailure() {
+
+    await requestJson(
+        "/demo/cache/fail",
+        {
+            method: "POST"
+        }
+    );
+
+    await refreshSystem();
+}
+
+
+async function resetDemo() {
+
+    await requestJson(
+        "/demo/reset",
+        {
+            method: "POST"
+        }
+    );
+
+    await refreshSystem();
+
+    document.getElementById(
+        "verificationCard"
+    ).classList.add("hidden");
+}
+
+
+async function investigate() {
+
+    const button =
+        document.getElementById(
+            "investigateButton"
+        );
+
+    button.disabled = true;
+
+    document.getElementById(
+        "loading"
+    ).textContent =
+        " Gemini is investigating...";
+
+    try {
+
+        const result =
+            await requestJson(
+                "/agent/investigate",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        message:
+                            document.getElementById(
+                                "question"
+                            ).value
+                    })
+                }
+            );
+
+        document.getElementById(
+            "results"
+        ).classList.remove("hidden");
+
+        document.getElementById(
+            "diagnosis"
+        ).textContent =
+            result.answer;
+
+        document.getElementById(
+            "tools"
+        ).innerHTML =
+            (result.tools_used || [])
+            .map(
+                tool =>
+                    `<p>✓ ${tool}</p>`
+            )
+            .join("");
+
+        currentMemoryId =
+            result.memory_id;
+
+        document.getElementById(
+            "memoryId"
+        ).textContent =
+            currentMemoryId || "No incident stored";
+
+        document.getElementById(
+            "memoryAction"
+        ).textContent =
+            result.memory_action || "-";
+
+        const memories =
+            result.memories_retrieved || [];
+
+        document.getElementById(
+            "memories"
+        ).innerHTML =
+            memories.length
+            ? memories.map(
+                memory => `
+                    <div class="memory">
+                        <strong>
+                            ${memory.title}
+                        </strong>
+
+                        <p>
+                            Relevance:
+                            ${memory.relevance_score}
+                        </p>
+                    </div>
+                `
+            ).join("")
+            : "<p>No relevant memory found.</p>";
+
+
+        currentAction =
+            result.recommended_action;
+
+
+        if (
+            currentAction &&
+            currentAction.approval_required
+        ) {
+
+            document.getElementById(
+                "remediationCard"
+            ).classList.remove("hidden");
+
+            document.getElementById(
+                "remediationDescription"
+            ).textContent =
+                currentAction.description;
+
+        }
+        else {
+
+            document.getElementById(
+                "remediationCard"
+            ).classList.add("hidden");
+
+        }
+
+    }
+    catch (error) {
+
+        alert(
+            "Investigation failed: " +
+            error.message
+        );
+
+    }
+    finally {
+
+        button.disabled = false;
+
+        document.getElementById(
+            "loading"
+        ).textContent = "";
+
+    }
+}
+
+
+async function approveRemediation() {
+
+    if (!currentMemoryId || !currentAction) {
+        alert("No active incident.");
+        return;
+    }
+
+    try {
+
+        const result =
+            await requestJson(
+                "/agent/remediate",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        action:
+                            currentAction.action,
+
+                        approved: true,
+
+                        memory_id:
+                            currentMemoryId
+                    })
+                }
+            );
+
+        document.getElementById(
+            "verificationCard"
+        ).classList.remove("hidden");
+
+        document.getElementById(
+            "verification"
+        ).textContent =
+            JSON.stringify(
+                {
+                    recovery_succeeded:
+                        result.recovery_succeeded,
+
+                    incident_status:
+                        result.incident_status,
+
+                    verification:
+                        result.verification
+                },
+                null,
+                2
+            );
+
+        document.getElementById(
+            "remediationCard"
+        ).classList.add("hidden");
+
+        await refreshSystem();
+
+    }
+    catch (error) {
+
+        alert(
+            "Recovery failed: " +
+            error.message
+        );
+    }
+}
+
+
+refreshSystem();
+
+</script>
+
+</body>
+</html>
