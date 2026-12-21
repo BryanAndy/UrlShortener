@@ -1,339 +1,261 @@
-﻿# Distributed URL Shortener
+﻿# URL Shortener & AI Reliability Agent
 
-A URL shortener built from the ground up in **C#** without using ASP.NET Core or existing web frameworks. The goal of this project is to understand how web servers and backend frameworks work internally by implementing each layer manually.
+A URL shortening service built with C# and .NET, extended with
+an AI-powered reliability agent capable of investigating service
+degradation, retrieving historical incidents, recommending
+remediation, and verifying system recovery.
 
-This project is evolving into a complete distributed backend system, including a custom web server, router, Redis-compatible cache, rate limiter, and load balancer.
+The project explores distributed systems, backend engineering,
+service reliability, AI agents, and Retrieval-Augmented Generation
+(RAG).
 
----
+## Live Demo
 
-# Project Goals
+- [Test the AI Reliability Agent](https://url-shortener-agent-543807386452.us-central1.run.app/)
+- [URL Shortener Backend](https://url-shortener-service-543807386452.us-central1.run.app/)
+- [Devpost Hackathon Submission](https://devpost.com/software/urlshortener-health-check-agent-cf08rn)
 
-* Learn how HTTP works over raw TCP sockets.
-* Build a custom web server from scratch.
-* Implement a routing engine similar to ASP.NET Core.
-* Build backend infrastructure without relying on existing frameworks.
-* Explore distributed systems concepts by integrating custom infrastructure components.
-* Gain hands-on experience with networking, concurrency, caching, and scalability.
+## Motivation
 
----
+Production systems can experience performance degradation,
+cache failures, and unexpected increases in error rates.
 
-# Current Features
+Traditional monitoring systems can identify symptoms, but
+investigating their root causes often requires additional
+manual intervention.
 
-## Custom TCP Web Server
+This project explores how AI agents can assist engineers by
+combining live system diagnostics, historical operational
+knowledge, and controlled remediation workflows.
 
-* Listens for incoming TCP connections.
-* Parses raw HTTP requests.
-* Sends properly formatted HTTP responses.
-* Supports multiple concurrent clients using asynchronous programming.
+## Architecture
 
-## HTTP Request Parsing
-
-* Parses the request line.
-* Parses HTTP headers.
-* Parses query parameters.
-* Reads request bodies using the `Content-Length` header.
-
-## Custom Router
-
-Supports:
-
-* Static routes
-* Dynamic route parameters
-* GET requests
-* POST requests
-
-Example routes:
-
-```text
-GET /hello
-GET /hello?name=Bryan
-POST /shorten
-GET /{shortCode}
+```mermaid
+flowchart TD
+    U[User] --> A[Reliability Agent - FastAPI]
+    C[API Client] --> S[URL Shortener - .NET]
+    A <--> L[Gemini LLM]
+    A --> R[RAG Retrieval Layer]
+    R <--> D[(CockroachDB Incident Memory)]
+    A --> T[Diagnostic Tools]
+    T <--> S
+    A --> H[Human Approval]
+    H --> M[Controlled Remediation]
+    M --> S
+    M --> V[Post-remediation Verification]
+    V --> A
 ```
 
-## URL Shortener
+## Core Components
 
-* Accepts long URLs through a POST endpoint.
-* Generates unique short codes.
-* Stores URL mappings in memory.
-* Resolves short codes back to their original URLs.
-* Redirects clients using HTTP 302 responses.
+### 1. URL Shortener
 
----
+A backend service responsible for creating shortened URLs,
+managing URL mappings, and redirecting requests to their
+original destinations.
 
-# Project Structure
+Features:
 
-```text
-BasicWebServer/
-│
-├── Models/
-│   ├── HttpRequest.cs
-│   ├── HttpResponse.cs
-│   └── Route.cs
-│
-├── Routing/
-│   └── Router.cs
-│
-├── Services/
-│   ├── UrlStore.cs
-│   └── ShortCodeGenerator.cs
-│
-├── Program.cs
-│
-└── BasicWebServer.csproj
-```
+- REST API endpoints
+- URL creation and retrieval
+- HTTP redirects
+- In-memory URL mappings
+- Cache behavior simulation
+- Service health monitoring
+- Performance and diagnostic endpoints
+- Simulated service degradation
 
----
+### 2. AI Reliability Agent
 
-# API
+A Python-based agent powered by Google Gemini and FastAPI.
 
-## Create Short URL
-
-### Request
-
-```http
-POST /shorten
-Content-Type: application/json
-```
-
-Body
-
-```json
-{
-  "url": "https://google.com"
-}
-```
-
-### Response
-
-```json
-{
-  "shortCode": "abc123"
-}
-```
-
----
-
-## Redirect
-
-### Request
-
-```http
-GET /abc123
-```
-
-### Response
-
-```http
-HTTP/1.1 302 Found
-Location: https://google.com
-```
-
----
-
-## Hello Endpoint
-
-### Request
-
-```http
-GET /hello?name=Bryan
-```
-
-### Response
-
-```text
-Hello, Bryan
-```
-
----
-
-# Running the Project
-
-Clone the repository:
-
-```bash
-git clone https://github.com/<your-username>/<your-repository>.git
-```
-
-Navigate to the project directory:
-
-```bash
-cd BasicWebServer
-```
-
-Run the application:
-
-```bash
-dotnet run
-```
-
-The server listens on:
-
-```text
-http://localhost:8080
-```
-
----
-
-# Testing
-
-## Test the Hello Endpoint
-
-Open:
-
-```text
-http://localhost:8080/hello
-```
-
-Expected response:
-
-```text
-Hello, world
-```
-
-Open:
-
-```text
-http://localhost:8080/hello?name=Bryan
-```
-
-Expected response:
-
-```text
-Hello, Bryan
-```
-
----
-
-## Create a Short URL
-
-Using curl:
-
-```bash
-curl -X POST http://localhost:8080/shorten \
--H "Content-Type: application/json" \
--d "{\"url\":\"https://google.com\"}"
-```
-
-Expected response:
-
-```json
-{
-  "shortCode": "abc123"
-}
-```
-
-> **Windows PowerShell:** The `curl` command syntax differs from Bash. You may prefer using `Invoke-RestMethod` or adjust quoting accordingly.
-
----
-
-## Test Redirect
-
-Open:
-
-```text
-http://localhost:8080/abc123
-```
-
-The browser should automatically redirect to:
-
-```text
-https://google.com
-```
-
----
-
-# Current Architecture
-
-```text
-Client
-   │
-   ▼
-TCP Listener
-   │
-   ▼
-HTTP Request Parser
-   │
-   ▼
-Router
-   │
-   ▼
-Route Handler
-   │
-   ▼
-HttpResponse
-   │
-   ▼
-Client
-```
-
----
-
-# Planned Improvements
-
-## HTTP Server
-
-* Middleware pipeline
-* Request logging
-* Exception handling
-* Better HTTP header support
-* Persistent connections
-* Static file serving
-
-## URL Shortener
-
-* URL validation
-* Custom aliases
-* URL expiration
-* Click analytics
-* Duplicate URL detection
-
-## Distributed Systems
-
-* Replace in-memory storage with a custom Redis server.
-* Implement a distributed API rate limiter.
-* Build a custom application load balancer.
-* Support multiple backend server instances.
-* Health checks.
-* Fault tolerance.
-* Horizontal scaling.
-
-## Infrastructure
-
-* Docker support.
-* Automated integration tests.
-* GitHub Actions CI.
-* Performance benchmarks.
-* Metrics endpoint.
-
----
-
-# Technologies
-
-* C#
-* .NET
-* TCP Sockets
-* HTTP/1.1
-* JSON
-* Asynchronous Programming
-
----
-
-# Learning Objectives
-
-This project focuses on understanding backend engineering fundamentals by implementing core infrastructure manually instead of relying on existing frameworks. The long-term objective is to evolve this project into a distributed system composed of independently developed infrastructure components such as a custom Redis server, API rate limiter, and load balancer.
-
----
-
-# Roadmap
-
-* ✅ Build a custom TCP web server
-* ✅ Parse HTTP requests manually
-* ✅ Implement a custom routing engine
-* ✅ Build an in-memory URL shortener
-* ⏳ Implement middleware pipeline
-* ⏳ Build a custom Redis server
-* ⏳ Integrate Redis into the URL shortener
-* ⏳ Implement distributed API rate limiting
-* ⏳ Build a custom application load balancer
-* ⏳ Deploy multiple backend instances behind the load balancer
+The agent investigates operational issues by selecting and
+executing diagnostic tools based on the user's request,
+historical incidents, and live system evidence.
+
+Features:
+
+- Dynamic, LLM-driven diagnostic tool selection
+- Multi-step incident investigation
+- System health analysis
+- Cache performance analysis
+- Redirect latency and error rate analysis
+- Evidence-based incident diagnosis
+- Human-approved remediation
+- Post-remediation verification
+
+The language model proposes tool calls, while the Python
+runtime validates and executes authorized tools.
+
+### 3. Persistent Operational Memory
+
+CockroachDB provides persistent storage for operational
+incident history.
+
+Historical incident information helps the agent recognize
+recurring problems and contextualize new investigations.
+
+Unlike temporary conversational memory, persistent incident
+memory can remain available across separate investigations.
+
+### 4. Retrieval-Augmented Generation (RAG)
+
+The retrieval layer extends the agent's ability to use
+historical operational knowledge during investigations.
+
+The current retrieval approach includes:
+
+- Query-based search term extraction
+- Service-specific incident retrieval
+- Bounded candidate selection
+- Relevance scoring
+- Ranking historical incidents
+- Providing relevant incident context to the agent
+
+Historical incidents are used as supporting context rather
+than definitive evidence. The agent must validate its
+diagnosis against current system conditions.
+
+The retrieval layer is designed to support future semantic
+search and vector-based retrieval without requiring major
+changes to the agent's investigation workflow.
+
+## Agent Investigation Workflow
+
+1. The user reports a performance or reliability issue.
+2. Relevant historical incidents are retrieved.
+3. Gemini evaluates the available context.
+4. The agent selects appropriate diagnostic tools.
+5. The Python runtime validates and executes tool calls.
+6. Live system metrics are analyzed.
+7. The agent identifies a likely root cause.
+8. A remediation action is proposed.
+9. The user approves the proposed action.
+10. The remediation is executed.
+11. System metrics are checked to verify recovery.
+
+## Available Diagnostic Tools
+
+| Tool | Responsibility |
+| --- | --- |
+| `get_system_health` | Retrieve overall service health |
+| `get_redirect_metrics` | Analyze redirect performance and errors |
+| `get_cache_status` | Inspect cache availability and performance |
+
+## Example Investigation
+
+The following metrics illustrate a simulated cache failure
+and a healthy system state.
+
+| Metric | Degraded State | Healthy State |
+| --- | ---: | ---: |
+| Cache hit rate | 3% | 93% |
+| Average latency | 780 ms | 45 ms |
+| P95 latency | 2,150 ms | 90 ms |
+| Error rate | 8% | 0.2% |
+
+The agent investigates the relationship between cache
+performance, redirect latency, and error rates before
+recommending an appropriate remediation.
+
+These metrics represent simulated demonstration scenarios,
+not production benchmarks.
+
+## Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| C# | Backend service development |
+| .NET | URL Shortener runtime |
+| Python | Agent orchestration and retrieval |
+| FastAPI | Agent API |
+| Google Gemini | LLM reasoning and tool selection |
+| CockroachDB | Persistent operational memory |
+| Google Cloud Run | Cloud deployment |
+| Google Cloud Build | Container build infrastructure |
+| Artifact Registry | Container image storage |
+| Secret Manager | Cloud credential management |
+| Git | Version control |
+
+## Engineering Principles
+
+This project applies several backend and software engineering
+principles:
+
+- Separation of concerns
+- Service-oriented architecture
+- API-driven communication
+- Modular retrieval architecture
+- Persistent state management
+- Observability
+- Fault simulation and recovery
+- Human-in-the-loop automation
+- Controlled AI tool execution
+- Evidence-based decision-making
+- Cloud-native deployment
+
+## Security and Safety
+
+The reliability agent operates within controlled boundaries:
+
+- Diagnostic tools are explicitly allowlisted.
+- Tool calls are validated by the application runtime.
+- Remediation requires human approval.
+- Historical information is verified against live evidence.
+- System recovery is checked after remediation.
+- Credentials should be managed outside the source code.
+
+## Running Locally
+
+### Prerequisites
+
+- .NET SDK compatible with the URL Shortener project
+- Python
+- Gemini API credentials
+- CockroachDB instance
+- Git
+
+### Backend Service
+
+Open the .NET solution in Visual Studio, restore the project
+dependencies, and start the URL Shortener service.
+
+### Reliability Agent
+
+1. Navigate to the Python agent directory.
+2. Create and activate a Python virtual environment.
+3. Install the required Python dependencies.
+4. Configure Gemini and CockroachDB credentials.
+5. Configure the URL Shortener service endpoint.
+6. Start the FastAPI application.
+
+The backend and agent must be able to communicate with each
+other for live investigations and remediation.
+
+Never commit API keys, database credentials, private keys,
+or environment files containing secrets.
+
+## Roadmap
+
+- [x] URL shortening and redirection
+- [x] Service health and diagnostic endpoints
+- [x] Cache failure simulation
+- [x] AI-driven diagnostic tool selection
+- [x] Persistent incident memory
+- [x] Human-approved remediation
+- [x] Post-remediation verification
+- [x] Google Cloud Run deployment
+- [x] Initial historical incident retrieval and ranking
+- [ ] Semantic search and vector-based retrieval
+- [ ] Redis-backed distributed caching
+- [ ] Expanded automated integration testing
+- [ ] Improved support for user-provided data
+- [ ] Support for monitoring additional backend services
+- [ ] RAG retrieval quality evaluation
+
+## Author
+
+**Bryan Simbafo**
+
+Software Engineer interested in backend engineering,
+distributed systems, service reliability, and AI automation.
